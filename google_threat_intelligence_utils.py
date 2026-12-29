@@ -1543,7 +1543,6 @@ class Validator:
         Returns:
             tuple[int, str|None]: A tuple containing the status of the validation and the valid alert ID.
         """
-        import re
 
         if not alert_id:
             return (
