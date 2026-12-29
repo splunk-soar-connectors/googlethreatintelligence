@@ -35,43 +35,59 @@ class GetCuratedAssociations(BaseAction):
         Step 6: Invoke API
         Step 7: Handle the response
         """
-        self._connector.save_progress(consts.EXECUTION_START_MSG.format("get_curated_threat_intelligence"))
+        self._connector.save_progress(
+            consts.EXECUTION_START_MSG.format("get_curated_threat_intelligence")
+        )
 
         query_params = self.__get_query_params()
         entity = self._param["entity"]
         password = self._param.get("password")
         entity_type = self._connector.util.get_data_type(entity)
 
-        self._connector.debug_print(f"Running action {self._connector.get_action_identifier()} with {entity} and entity type {entity_type}.")
+        self._connector.debug_print(
+            f"Running action {self._connector.get_action_identifier()} with {entity} and entity type {entity_type}."
+        )
 
         if entity_type == consts.IP_ADDRESS or entity_type == consts.DOMAIN:
             endpoint, method = (
-                consts.GET_CURATED_THREAT_INTELLIGENCE_ENDPOINT.format(entity_type=entity_type, entity=entity),
+                consts.GET_CURATED_THREAT_INTELLIGENCE_ENDPOINT.format(
+                    entity_type=entity_type, entity=entity
+                ),
                 "get",
             )
 
         elif entity_type == consts.URL:
-            ret_val, url_id = self._connector.util.submit_url_for_analysis(self._action_result, entity)
+            ret_val, url_id = self._connector.util.submit_url_for_analysis(
+                self._action_result, entity
+            )
             if phantom.is_fail(ret_val):
                 return self._action_result.get_status()
 
             endpoint, method = (
-                consts.GET_CURATED_THREAT_INTELLIGENCE_ENDPOINT.format(entity_type=entity_type, entity=url_id),
+                consts.GET_CURATED_THREAT_INTELLIGENCE_ENDPOINT.format(
+                    entity_type=entity_type, entity=url_id
+                ),
                 "get",
             )
 
         elif entity_type == consts.FILE:
-            ret_val, file_id = self._connector.util.get_file_hash_from_input(self._action_result, entity, password)
+            ret_val, file_id = self._connector.util.get_file_hash_from_input(
+                self._action_result, entity, password
+            )
             if phantom.is_fail(ret_val):
                 return self._action_result.get_status()
 
             endpoint, method = (
-                consts.GET_CURATED_THREAT_INTELLIGENCE_ENDPOINT.format(entity_type=entity_type, entity=file_id),
+                consts.GET_CURATED_THREAT_INTELLIGENCE_ENDPOINT.format(
+                    entity_type=entity_type, entity=file_id
+                ),
                 "get",
             )
 
         else:
-            return self._action_result.set_status(phantom.APP_ERROR, consts.ERROR_MESSAGE_INVALID_ENTITY)
+            return self._action_result.set_status(
+                phantom.APP_ERROR, consts.ERROR_MESSAGE_INVALID_ENTITY
+            )
 
         ret_val, response = self.__make_rest_call(url=endpoint, method=method, param=query_params)
         if phantom.is_fail(ret_val):
@@ -97,13 +113,23 @@ class GetCuratedAssociations(BaseAction):
         """
         for relationship in ["malware_families", "related_threat_actors", "campaigns", "reports"]:
             # Paginate if cursor exists
-            if response.get("data", {}).get("relationships", {}).get(relationship, {}).get("meta", {}).get("cursor", ""):
+            if (
+                response.get("data", {})
+                .get("relationships", {})
+                .get(relationship, {})
+                .get("meta", {})
+                .get("cursor", "")
+            ):
                 # Get query params for particular relationship
                 query_params = self.__get_query_params(name=relationship)
 
                 # Fetch all the relationships via pagination
-                endpoint = consts.GET_RELATIONSHIP_ENDPOINT.format(entity_type=entity_type, entity=entity, relationship=relationship)
-                ret_val, response_relationships = self.__make_rest_call(url=endpoint, method=method, param=query_params, pagination=True)
+                endpoint = consts.GET_RELATIONSHIP_ENDPOINT.format(
+                    entity_type=entity_type, entity=entity, relationship=relationship
+                )
+                ret_val, response_relationships = self.__make_rest_call(
+                    url=endpoint, method=method, param=query_params, pagination=True
+                )
 
                 if phantom.is_fail(ret_val):
                     return self._action_result.get_status()
@@ -131,7 +157,9 @@ class GetCuratedAssociations(BaseAction):
             "campaigns": (
                 "name,id,collection_type,description,origin,source_regions_hierarchy,targeted_industries_tree,targeted_regions_hierarchy"
             ),
-            "reports": ("name,id,collection_type,origin,source_regions_hierarchy,targeted_industries_tree,targeted_regions_hierarchy"),
+            "reports": (
+                "name,id,collection_type,origin,source_regions_hierarchy,targeted_industries_tree,targeted_regions_hierarchy"
+            ),
         }
 
         if name:
@@ -139,7 +167,9 @@ class GetCuratedAssociations(BaseAction):
 
         # Default: return all
         query_params = {"relationships": ",".join(all_relationships.keys())}
-        query_params.update({f"relationship_attributes[{key}]": value for key, value in all_relationships.items()})
+        query_params.update(
+            {f"relationship_attributes[{key}]": value for key, value in all_relationships.items()}
+        )
         return query_params
 
     def __make_rest_call(self, url, method, headers=None, param=None, body=None, pagination=False):

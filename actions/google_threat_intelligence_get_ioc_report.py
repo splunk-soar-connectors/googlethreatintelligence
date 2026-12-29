@@ -40,7 +40,9 @@ class GetIocReport(BaseAction):
         password = self._param.get("password")
         entity_type = self._connector.util.get_data_type(entity)
 
-        self._connector.debug_print(f"Running action {self._connector.get_action_identifier()} with {entity} and entity type {entity_type}.")
+        self._connector.debug_print(
+            f"Running action {self._connector.get_action_identifier()} with {entity} and entity type {entity_type}."
+        )
 
         if entity_type == consts.IP_ADDRESS or entity_type == consts.DOMAIN:
             endpoint, method = (
@@ -49,7 +51,9 @@ class GetIocReport(BaseAction):
             )
             ret_val, json_resp = self._make_rest_call(url=endpoint, method=method)
         elif entity_type == consts.URL:
-            ret_val, url_id = self._connector.util.submit_url_for_analysis(self._action_result, entity)
+            ret_val, url_id = self._connector.util.submit_url_for_analysis(
+                self._action_result, entity
+            )
             if phantom.is_fail(ret_val):
                 return self._action_result.get_status()
             endpoint, method = (
@@ -58,7 +62,9 @@ class GetIocReport(BaseAction):
             )
             ret_val, json_resp = self._make_rest_call(url=endpoint, method="get")
         elif entity_type == consts.FILE:
-            ret_val, file_id = self._connector.util.get_file_hash_from_input(self._action_result, entity, password)
+            ret_val, file_id = self._connector.util.get_file_hash_from_input(
+                self._action_result, entity, password
+            )
             if phantom.is_fail(ret_val):
                 return self._action_result.get_status()
             endpoint, method = (
@@ -124,7 +130,9 @@ class GetIocReport(BaseAction):
             last_analysis_stats = response.get("data").get("attributes").get("last_analysis_stats")
             tags = response.get("data").get("attributes").get("tags")
             if last_analysis_date:
-                response["data"]["attributes"]["last_analysis_date"] = self._connector.util.convert_unix_to_utc(last_analysis_date)
+                response["data"]["attributes"]["last_analysis_date"] = (
+                    self._connector.util.convert_unix_to_utc(last_analysis_date)
+                )
             if last_analysis_stats:
                 response["data"]["attributes"]["last_analysis_stats_string"] = ", ".join(
                     f"{key}:{value}" for key, value in last_analysis_stats.items()

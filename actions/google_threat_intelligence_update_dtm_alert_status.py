@@ -63,7 +63,9 @@ class UpdateDtmAlertStatus(BaseAction):
             bool: True if validation is successful, False otherwise
         """
         if self._param.get("tags"):
-            ret_val, value = self._connector.validator.validate_list(self._action_result, self._param.get("tags"), "tags")
+            ret_val, value = self._connector.validator.validate_list(
+                self._action_result, self._param.get("tags"), "tags"
+            )
 
             if not ret_val:
                 return ret_val

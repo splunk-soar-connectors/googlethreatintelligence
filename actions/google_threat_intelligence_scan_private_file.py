@@ -81,11 +81,15 @@ class ScanPrivateFile(BaseAction):
 
         # Attempt to retrieve the file information from the vault
         try:
-            _, _, file_info = ph_rules.vault_info(container_id=self._connector.get_container_id(), vault_id=file_hash)
+            _, _, file_info = ph_rules.vault_info(
+                container_id=self._connector.get_container_id(), vault_id=file_hash
+            )
             if not file_info:
                 # If file_info is empty, the vault ID is not valid, but we treat it as a regular SHA1 hash
                 return (
-                    action_result.set_status(phantom.APP_ERROR, consts.ERROR_MESSAGE_INVALID_ENTITY_FILE),
+                    action_result.set_status(
+                        phantom.APP_ERROR, consts.ERROR_MESSAGE_INVALID_ENTITY_FILE
+                    ),
                     None,
                 )
 
@@ -129,7 +133,9 @@ class ScanPrivateFile(BaseAction):
             upload_url = json_resp["data"]
         except KeyError:
             return (
-                action_result.set_status(phantom.APP_ERROR, "Couldn't fetch URL for uploading file"),
+                action_result.set_status(
+                    phantom.APP_ERROR, "Couldn't fetch URL for uploading file"
+                ),
                 None,
             )
 
@@ -144,7 +150,10 @@ class ScanPrivateFile(BaseAction):
             trusted_upload_url = False
         if not trusted_upload_url:
             return (
-                action_result.set_status(phantom.APP_ERROR, "The API returned an upload URL outside the trusted VirusTotal origin"),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    "The API returned an upload URL outside the trusted VirusTotal origin",
+                ),
                 None,
             )
 
@@ -163,7 +172,9 @@ class ScanPrivateFile(BaseAction):
             return ret_val, None
 
         # Get private analysis id from the private_scan_result
-        ret_val, private_analysis_id = self._connector.util._get_id_from_scan_entity(self._action_result, json_resp)
+        ret_val, private_analysis_id = self._connector.util._get_id_from_scan_entity(
+            self._action_result, json_resp
+        )
 
         if phantom.is_fail(ret_val):
             return self._action_result.get_status(), None
@@ -305,7 +316,9 @@ class ScanPrivateFile(BaseAction):
         else:
             last_analysis_date = response.get("data").get("attributes").get("last_analysis_date")
             if last_analysis_date:
-                response["data"]["attributes"]["last_analysis_date"] = self._connector.util.convert_unix_to_utc(last_analysis_date)
+                response["data"]["attributes"]["last_analysis_date"] = (
+                    self._connector.util.convert_unix_to_utc(last_analysis_date)
+                )
             self._action_result.add_data(response)
 
         return self._action_result.set_status(

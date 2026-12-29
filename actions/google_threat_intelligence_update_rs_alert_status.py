@@ -43,7 +43,9 @@ class UpdateRSAlertStatus(BaseAction):
         status_api_value = self._param.get("status")
         project_id = self._connector.get_config().get("project-id-rs")
 
-        self._connector.debug_print(f"Updating RS alert: {alert_id} to status: {status_api_value} in project: {project_id}")
+        self._connector.debug_print(
+            f"Updating RS alert: {alert_id} to status: {status_api_value} in project: {project_id}"
+        )
 
         endpoint = consts.UPDATE_RS_ALERT_STATUS_ENDPOINT.format(
             project=project_id,

@@ -44,7 +44,9 @@ class AddComment(BaseAction):
         entity_type = self._connector.util.get_data_type(entity)
         request_body = self.__get_request_body(comment_text)
 
-        self._connector.debug_print(f"Running action add_comment with {entity} and entity type {entity_type}.")
+        self._connector.debug_print(
+            f"Running action add_comment with {entity} and entity type {entity_type}."
+        )
 
         if entity_type == consts.IP_ADDRESS or entity_type == consts.DOMAIN:
             endpoint, method = (
@@ -53,7 +55,9 @@ class AddComment(BaseAction):
             )
 
         elif entity_type == consts.URL:
-            ret_val, url_id = self._connector.util.submit_url_for_analysis(self._action_result, entity)
+            ret_val, url_id = self._connector.util.submit_url_for_analysis(
+                self._action_result, entity
+            )
             if phantom.is_fail(ret_val):
                 return self._action_result.get_status()
 
@@ -63,7 +67,9 @@ class AddComment(BaseAction):
             )
 
         elif entity_type == consts.FILE:
-            ret_val, file_id = self._connector.util.get_file_hash_from_input(self._action_result, entity, password)
+            ret_val, file_id = self._connector.util.get_file_hash_from_input(
+                self._action_result, entity, password
+            )
             if phantom.is_fail(ret_val):
                 return self._action_result.get_status()
 
@@ -73,7 +79,9 @@ class AddComment(BaseAction):
             )
 
         else:
-            return self._action_result.set_status(phantom.APP_ERROR, consts.ERROR_MESSAGE_INVALID_ENTITY)
+            return self._action_result.set_status(
+                phantom.APP_ERROR, consts.ERROR_MESSAGE_INVALID_ENTITY
+            )
 
         self._connector.debug_print(f"endpoint: {endpoint}, method: {method}")
         ret_val, response = self._make_rest_call(url=endpoint, method=method, body=request_body)
@@ -98,7 +106,9 @@ class AddComment(BaseAction):
         allow_empty = {}
         default_values = {}
 
-        return self._connector.util.generate_json_body(body, allow_none, allow_empty, self._param, default_values)
+        return self._connector.util.generate_json_body(
+            body, allow_none, allow_empty, self._param, default_values
+        )
 
     def _make_rest_call(self, url, method, headers=None, param=None, body=None):
         """

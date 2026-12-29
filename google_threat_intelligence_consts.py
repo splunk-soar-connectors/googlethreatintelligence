@@ -27,10 +27,16 @@ REQUEST_DEFAULT_TIMEOUT = 30
 ACTION_SUCCESS_RESPONSE = "Action {action} has been executed successfully"
 
 ERROR_INVALID_INT_PARAM = "Please provide a valid integer value in the '{key}' parameter"
-ERROR_MESSAGE_INVALID_ENTITY = "Please provide a valid entity (IP, URL, File, Domain) in the entity parameter"
+ERROR_MESSAGE_INVALID_ENTITY = (
+    "Please provide a valid entity (IP, URL, File, Domain) in the entity parameter"
+)
 ERROR_MESSAGE_INVALID_ENTITY_FILE = "Please provide a valid file hash (Vault ID or SHA256)"
-ERROR_MESSAGE_INVALID_ENTITY_DNS = "Please provide a valid entity (IP, Domain) in the entity parameter"
-ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+ERROR_MESSAGE_INVALID_ENTITY_DNS = (
+    "Please provide a valid entity (IP, Domain) in the entity parameter"
+)
+ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 EMPTY_RESPONSE_STATUS_CODES = [200, 204]
 ERROR_INVALID_SELECTION = "Invalid '{0}' selected. Must be one of: {1}."
 ERROR_GENERAL_MESSAGE = "Status code: {0}, Data from server: {1}"
@@ -45,12 +51,18 @@ ERROR_INVALID_INT_RANGE = "Please provide a valid integer value in the '{key}' p
 INGESTION_START_MESSAGE = "Ingesting the data"
 CONTAINER_ERROR_MESSAGE = "Error occurred while saving the container: ID {}: {}"
 ARTIFACT_ERROR_MESSAGE = "Error occurred while saving the artifact(s): {}"
-CONTAINER_INFO_ERROR_MESSAGE = "Error occurred while fetching container information for container ID {}."
+CONTAINER_INFO_ERROR_MESSAGE = (
+    "Error occurred while fetching container information for container ID {}."
+)
 NO_ERROR_MESSAGE = "No error message provided"
 
 # OAuth
-OAUTH_TOKEN_ENDPOINT = "https://idp.prod.identity.proactive.virustotal.com/realms/master/exchange/api-key"
-ERROR_MISSING_OAUTH_API_KEY = "API Key is required for OAuth token generation"  # pragma: allowlist secret
+OAUTH_TOKEN_ENDPOINT = (
+    "https://idp.prod.identity.proactive.virustotal.com/realms/master/exchange/api-key"
+)
+ERROR_MISSING_OAUTH_API_KEY = (
+    "API Key is required for OAuth token generation"  # pragma: allowlist secret
+)
 ERROR_INVALID_OAUTH_RESPONSE = "Invalid OAuth token response from server"
 ERROR_MISSING_PROJECT_ID = "Project ID is required. Please configure it in the asset settings."
 ERROR_INVALID_ALERT_ID_FORMAT = "Invalid alert ID format. Alert ID must be a valid UUID"
@@ -107,7 +119,9 @@ ACTION_GET_RS_ALERT_SUCCESS_RESPONSE = "Successfully fetched RS alert details"
 ACTION_UPDATE_RS_ALERT_STATUS_SUCCESS_RESPONSE = "Successfully updated RS alert status"
 
 # Splunk endpoints
-SPLUNK_SOAR_GET_CONTAINER_ARTIFACT_ENDPOINT = "{url}/rest/artifact?_filter_container_id={container_id}"
+SPLUNK_SOAR_GET_CONTAINER_ARTIFACT_ENDPOINT = (
+    "{url}/rest/artifact?_filter_container_id={container_id}"
+)
 SPLUNK_SOAR_CONTAINER_ENDPOINT = "{url}/rest/container/{container_id}"
 SPLUNK_SOAR_ARTIFACT_ENDPOINT = "{url}/rest/artifact/{artifact_id}"
 

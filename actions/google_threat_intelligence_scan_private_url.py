@@ -46,13 +46,17 @@ class ScanPrivateUrl(BaseAction):
         endpoint, method = consts.SCAN_PRIVATE_URL_ENDPOINT, "post"
 
         # Scan Private URL
-        ret_val, private_scan_result = self._make_rest_call(url=endpoint, method=method, body=request_body)
+        ret_val, private_scan_result = self._make_rest_call(
+            url=endpoint, method=method, body=request_body
+        )
 
         if phantom.is_fail(ret_val):
             return self._action_result.get_status()
 
         # Get private analysis id from the private_scan_result
-        ret_val, private_analysis_id = self._connector.util._get_id_from_scan_entity(self._action_result, private_scan_result)
+        ret_val, private_analysis_id = self._connector.util._get_id_from_scan_entity(
+            self._action_result, private_scan_result
+        )
 
         if phantom.is_fail(ret_val):
             return self._action_result.get_status()

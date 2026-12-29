@@ -117,21 +117,29 @@ class OnPoll(BaseAction):
             last_notification_date = self._state.get("last_notification_date")
             if last_notification_date:
                 # Add this timestamp to query parameters
-                query_params["filter"] = f"{query_params.get('filter', '')} date:{last_notification_date}+".strip()
+                query_params["filter"] = (
+                    f"{query_params.get('filter', '')} date:{last_notification_date}+".strip()
+                )
             else:
                 if days:
                     days = int(days)
                     default_time = now - (24 * 60 * 60 * days)
                 formatted_timestamp = self._connector.util.convert_unix_to_utc(default_time)
 
-                query_params["filter"] = f"{query_params.get('filter', '')} date:{formatted_timestamp}+".strip()
+                query_params["filter"] = (
+                    f"{query_params.get('filter', '')} date:{formatted_timestamp}+".strip()
+                )
         else:
             # For manual polls, use the last 1 hour
             manual_time = now - (60 * 60)
             self._connector.save_progress(f"Ingesting last 1 hour IOC events for manual polling")
             formatted_timestamp = self._connector.util.convert_unix_to_utc(manual_time)
-            query_params["filter"] = f"{query_params.get('filter', '')} date:{formatted_timestamp}+".strip()
-        ret_val, response = self.__make_rest_call(url=endpoint, method=method, param=query_params, limit=limit)
+            query_params["filter"] = (
+                f"{query_params.get('filter', '')} date:{formatted_timestamp}+".strip()
+            )
+        ret_val, response = self.__make_rest_call(
+            url=endpoint, method=method, param=query_params, limit=limit
+        )
 
         if phantom.is_fail(ret_val):
             self._connector.debug_print("API call failed")
@@ -208,7 +216,9 @@ class OnPoll(BaseAction):
         previous_day_container_id = self._state.get("previous_day_container_id")
 
         if previous_day_container_id:
-            previous_day_container_id = self._ensure_container_exists(previous_day_container_id, previous_day)
+            previous_day_container_id = self._ensure_container_exists(
+                previous_day_container_id, previous_day
+            )
             self._state["previous_day_container_id"] = previous_day_container_id
 
         # Track artifacts created for each day
@@ -220,7 +230,11 @@ class OnPoll(BaseAction):
             last_obj_date = data[-1].get("context_attributes", {}).get("notification_date")
             if last_obj_date:
                 last_obj_date_utc = self._connector.util.convert_unix_to_utc(last_obj_date)
-                if last_notification_date and last_obj_date_utc and last_notification_date == last_obj_date_utc:
+                if (
+                    last_notification_date
+                    and last_obj_date_utc
+                    and last_notification_date == last_obj_date_utc
+                ):
                     count = self._get_duplicate_count(last_notification_date)
                     if count > 0:
                         data = data[:-count]
@@ -231,17 +245,23 @@ class OnPoll(BaseAction):
             # Determine which container to use based on notification date
             container_id = current_container_id  # Default to current day
 
-            notification_timestamp = notification.get("context_attributes", {}).get("notification_date")
+            notification_timestamp = notification.get("context_attributes", {}).get(
+                "notification_date"
+            )
             if notification_timestamp and previous_day_container_id:
                 try:
                     # Convert timestamp to date string in YYYY-MM-DD format
-                    notification_date_str = datetime.fromtimestamp(notification_timestamp, tz=UTC).strftime("%Y-%m-%d")
+                    notification_date_str = datetime.fromtimestamp(
+                        notification_timestamp, tz=UTC
+                    ).strftime("%Y-%m-%d")
 
                     # If notification is from previous day and we have a previous day container, use it
                     if notification_date_str == previous_day:
                         container_id = previous_day_container_id
                 except (ValueError, TypeError, OverflowError) as e:
-                    self._connector.debug_print(f"Error converting timestamp {notification_timestamp}: {e!s}")
+                    self._connector.debug_print(
+                        f"Error converting timestamp {notification_timestamp}: {e!s}"
+                    )
                     # If error, use current day container
 
             notification = self._convert_all_date_fields_to_utc(notification)
@@ -255,14 +275,20 @@ class OnPoll(BaseAction):
                 else:
                     previous_day_count += 1
             else:
-                self._connector.debug_print(f"Failed to create artifact for notification: {notification.get('id', 'unknown')}")
+                self._connector.debug_print(
+                    f"Failed to create artifact for notification: {notification.get('id', 'unknown')}"
+                )
 
         # Log creation counts
         if current_day_count > 0:
-            self._connector.debug_print(f"Created {current_day_count} artifacts in container for current day {current_day}")
+            self._connector.debug_print(
+                f"Created {current_day_count} artifacts in container for current day {current_day}"
+            )
 
         if previous_day_count > 0:
-            self._connector.debug_print(f"Created {previous_day_count} artifacts in container for previous day {previous_day}")
+            self._connector.debug_print(
+                f"Created {previous_day_count} artifacts in container for previous day {previous_day}"
+            )
 
         # Get the notification date from the first object for checkpointing
         if not self._is_poll_now and data and len(data) > 0:
@@ -273,7 +299,9 @@ class OnPoll(BaseAction):
                 self._connector.state = self._state
                 self._connector.save_state(self._state)
 
-                self._connector.debug_print(f"Updated checkpoint to notification_date: {notification_date}")
+                self._connector.debug_print(
+                    f"Updated checkpoint to notification_date: {notification_date}"
+                )
 
         # Log summary
         total_artifacts = current_day_count + previous_day_count
@@ -318,7 +346,9 @@ class OnPoll(BaseAction):
         headers = self.__get_headers()
         # Build the endpoint
         endpoint, method = f"{consts.ASM_ON_POLL_ENDPOINT}/{quote(search_string)}", "get"
-        ret_val, response = self.__make_rest_call(url=endpoint, method=method, headers=headers, param=params)
+        ret_val, response = self.__make_rest_call(
+            url=endpoint, method=method, headers=headers, param=params
+        )
 
         if phantom.is_fail(ret_val):
             self._connector.debug_print("API call failed")
@@ -362,7 +392,9 @@ class OnPoll(BaseAction):
                 self._connector.util.update_container_status(container_id, container_status)
 
             if phantom.is_fail(status):
-                self._connector.debug_print(consts.CONTAINER_ERROR_MESSAGE.format(container_id, message))
+                self._connector.debug_print(
+                    consts.CONTAINER_ERROR_MESSAGE.format(container_id, message)
+                )
                 continue
 
             artifacts = self.__get_ingest_artifacts_payload(data, container_id)
@@ -382,7 +414,9 @@ class OnPoll(BaseAction):
                 self._connector.state = self._state
                 self._connector.save_state(self._state)
 
-                self._connector.debug_print(f"Updated checkpoint to last_seen_after: {last_seen_after_timestamp}")
+                self._connector.debug_print(
+                    f"Updated checkpoint to last_seen_after: {last_seen_after_timestamp}"
+                )
 
         return phantom.APP_SUCCESS, None
 
@@ -427,16 +461,22 @@ class OnPoll(BaseAction):
                 # Convert to RFC3339 format with 'Z'
                 rfc3339_time = historical_data_to_collect.isoformat().replace("+00:00", "Z")
 
-                self._connector.debug_print(f"Collecting alerts of last {days} days. Setting since to: {rfc3339_time}")
+                self._connector.debug_print(
+                    f"Collecting alerts of last {days} days. Setting since to: {rfc3339_time}"
+                )
                 query_params["since"] = rfc3339_time
         else:
             self._connector.save_progress(f"Ingesting last 1 hour DTM alerts for manual polling")
-            self._connector.debug_print("This is a manual poll for DTM alerts, fetching alerts from the last hour.")
+            self._connector.debug_print(
+                "This is a manual poll for DTM alerts, fetching alerts from the last hour."
+            )
             historical_data_to_collect = now - timedelta(hours=1)
             rfc3339_time = historical_data_to_collect.isoformat().replace("+00:00", "Z")
             query_params["since"] = rfc3339_time
 
-        ret_val, response = self.__make_rest_call(url=endpoint, method=method, limit=limit, param=query_params)
+        ret_val, response = self.__make_rest_call(
+            url=endpoint, method=method, limit=limit, param=query_params
+        )
         if phantom.is_fail(ret_val):
             self._connector.debug_print("API call failed")
             return self._action_result.get_status(), None
@@ -491,7 +531,9 @@ class OnPoll(BaseAction):
                 ingest_failed = True
                 continue
             if message and message == "Duplicate container found":
-                self._connector.debug_print(f"Container already exists; verifying artifact ingestion for alert: {alert_id}")
+                self._connector.debug_print(
+                    f"Container already exists; verifying artifact ingestion for alert: {alert_id}"
+                )
             if not container_id:
                 self._connector.debug_print(f"No container ID returned for alert: {alert_id}")
                 ingest_failed = True
@@ -519,7 +561,9 @@ class OnPoll(BaseAction):
             checkpoint_alert_time = latest_alert_time
 
         if not self._is_poll_now and checkpoint_alert_time:
-            self._connector.debug_print(f"Checkpointing last alert time for DTM alerts: {checkpoint_alert_time}")
+            self._connector.debug_print(
+                f"Checkpointing last alert time for DTM alerts: {checkpoint_alert_time}"
+            )
             self._state["last_alert_time"] = checkpoint_alert_time
             self._connector.state = self._state
             self._connector.save_state(self._state)
@@ -536,11 +580,15 @@ class OnPoll(BaseAction):
             url = f"{self._connector.get_phantom_base_url()}rest/severity?page_size=100&sort=order&order=asc"
             response = requests.get(url, verify=ph_config.platform_strict_tls, timeout=30)
             if response.status_code != 200:
-                self._connector.debug_print(f"Failed to query severities: HTTP {response.status_code}")
+                self._connector.debug_print(
+                    f"Failed to query severities: HTTP {response.status_code}"
+                )
                 return None
 
             configured_severities = [
-                severity for severity in response.json().get("data", []) if severity.get("name") and not severity.get("disabled", False)
+                severity
+                for severity in response.json().get("data", [])
+                if severity.get("name") and not severity.get("disabled", False)
             ]
         except Exception as e:
             self._connector.debug_print(f"Error querying severities: {e!s}")
@@ -551,10 +599,16 @@ class OnPoll(BaseAction):
             return None
 
         configured_severities.sort(key=lambda severity: severity.get("order", 0))
-        names_by_level = {str(severity["name"]).strip().lower(): severity["name"] for severity in configured_severities}
+        names_by_level = {
+            str(severity["name"]).strip().lower(): severity["name"]
+            for severity in configured_severities
+        }
         highest = configured_severities[0]["name"]
         lowest = configured_severities[-1]["name"]
-        default = next((severity["name"] for severity in configured_severities if severity.get("is_default")), None)
+        default = next(
+            (severity["name"] for severity in configured_severities if severity.get("is_default")),
+            None,
+        )
         middle = configured_severities[len(configured_severities) // 2]["name"]
 
         return {
@@ -587,7 +641,9 @@ class OnPoll(BaseAction):
         now = datetime.now(UTC)
         now_str = now.strftime(consts.ON_POLL_RS_TIME_FORMAT)
 
-        lower_bound, upper_bound, page_token, stored_filter = self._get_rs_time_bounds(now, now_str, days)
+        lower_bound, upper_bound, page_token, stored_filter = self._get_rs_time_bounds(
+            now, now_str, days
+        )
 
         all_alerts, final_next_page_token, time_filter = self._fetch_rs_alerts(
             project_id, lower_bound, upper_bound, stored_filter, cleaned_filter, limit, page_token
@@ -620,21 +676,31 @@ class OnPoll(BaseAction):
         rs_state = self._state.get("rs_alerts", {})
         page_token = rs_state.get("next_page_token")
         last_run_time = rs_state.get("last_run_time")
-        lower_bound = last_run_time if last_run_time else (now - timedelta(days=days)).strftime(consts.ON_POLL_RS_TIME_FORMAT)
+        lower_bound = (
+            last_run_time
+            if last_run_time
+            else (now - timedelta(days=days)).strftime(consts.ON_POLL_RS_TIME_FORMAT)
+        )
 
         if page_token:
             upper_bound = last_run_time or now_str
             stored_filter = rs_state.get("time_filter")
-            self._connector.debug_print(f"Resuming RS pagination with saved page token, until time: {upper_bound}")
+            self._connector.debug_print(
+                f"Resuming RS pagination with saved page token, until time: {upper_bound}"
+            )
             if stored_filter:
-                self._connector.debug_print(f"Using stored time filter from state: {stored_filter!r}")
+                self._connector.debug_print(
+                    f"Using stored time filter from state: {stored_filter!r}"
+                )
             return lower_bound, upper_bound, page_token, stored_filter
 
         upper_bound = now_str
         self._connector.debug_print(f"RS polling from {lower_bound} to {upper_bound}")
         return lower_bound, upper_bound, None, None
 
-    def _fetch_rs_alerts(self, project_id, lower_bound, upper_bound, stored_filter, cleaned_filter, limit, page_token):
+    def _fetch_rs_alerts(
+        self, project_id, lower_bound, upper_bound, stored_filter, cleaned_filter, limit, page_token
+    ):
         """Paginate through the RS Alerts API and collect all alerts up to limit.
 
         Returns:
@@ -655,9 +721,13 @@ class OnPoll(BaseAction):
                 params["pageToken"] = current_page_token
                 time_filter = stored_filter
             else:
-                time_filter = f'audit.update_time >= "{lower_bound}" AND audit.update_time < "{upper_bound}"'
+                time_filter = (
+                    f'audit.update_time >= "{lower_bound}" AND audit.update_time < "{upper_bound}"'
+                )
 
-            params["filter"] = f"{time_filter} {cleaned_filter}".strip() if cleaned_filter else time_filter
+            params["filter"] = (
+                f"{time_filter} {cleaned_filter}".strip() if cleaned_filter else time_filter
+            )
             params["orderBy"] = "audit.update_time asc"
 
             endpoint = consts.RS_ON_POLL_ENDPOINT.format(project=project_id)
@@ -701,7 +771,9 @@ class OnPoll(BaseAction):
             rs_state["time_filter"] = time_filter
         else:
             if rs_state.pop("next_page_token", None) is not None:
-                self._connector.debug_print("No nextPageToken in API response; cleared next_page_token from state")
+                self._connector.debug_print(
+                    "No nextPageToken in API response; cleared next_page_token from state"
+                )
             rs_state.pop("time_filter", None)
         rs_state["last_run_time"] = upper_bound
         self._state["rs_alerts"] = rs_state
@@ -724,7 +796,9 @@ class OnPoll(BaseAction):
             alert_name = alert.get("name", "")
             display_name = alert.get("displayName", alert_name)
             alert_status = alert.get("state", "").upper()
-            alert_severity = alert.get("severityAnalysis", {}).get("severityLevel", consts.DEFAULT_SEVERITY)
+            alert_severity = alert.get("severityAnalysis", {}).get(
+                "severityLevel", consts.DEFAULT_SEVERITY
+            )
             soar_severity = consts.SEVERITY_MAPPING_RS.get(alert_severity)
             container_status = consts.RS_ALERTS_CONTAINER_STATUS_MAPPING.get(alert_status)
 
@@ -732,7 +806,9 @@ class OnPoll(BaseAction):
 
             container_id = self._get_or_create_rs_container(alert_name, display_name)
             if container_id is None:
-                self._action_result.set_status(phantom.APP_ERROR, f"Failed to create container for alert {alert_name}")
+                self._action_result.set_status(
+                    phantom.APP_ERROR, f"Failed to create container for alert {alert_name}"
+                )
                 return phantom.APP_ERROR
 
             artifact_data = {
@@ -756,7 +832,9 @@ class OnPoll(BaseAction):
                 update_container_data["severity"] = soar_severity
 
             self._connector.util.update_container(container_id, update_container_data)
-            self._connector.debug_print(f"Container {container_id} updated: status={container_status}, severity={soar_severity}")
+            self._connector.debug_print(
+                f"Container {container_id} updated: status={container_status}, severity={soar_severity}"
+            )
 
         return phantom.APP_SUCCESS
 
@@ -772,7 +850,9 @@ class OnPoll(BaseAction):
         """
         container_id = self._check_for_existing_rs_container(alert_name)
         if container_id is not None:
-            self._connector.debug_print(f"Using existing container {container_id} for RS alert: {alert_name}")
+            self._connector.debug_print(
+                f"Using existing container {container_id} for RS alert: {alert_name}"
+            )
             return container_id
 
         container_data = {
@@ -781,10 +861,14 @@ class OnPoll(BaseAction):
         }
         ret_val, message, container_id = self._connector.save_container(container_data)
         if phantom.is_fail(ret_val):
-            self._connector.debug_print(consts.CONTAINER_ERROR_MESSAGE.format(container_id, message))
+            self._connector.debug_print(
+                consts.CONTAINER_ERROR_MESSAGE.format(container_id, message)
+            )
             return None
 
-        self._connector.debug_print(f"Created new container {container_id} for RS alert: {alert_name}")
+        self._connector.debug_print(
+            f"Created new container {container_id} for RS alert: {alert_name}"
+        )
         return container_id
 
     def _check_for_existing_rs_container(self, alert_name):
@@ -798,20 +882,28 @@ class OnPoll(BaseAction):
         """
         try:
             url = f'{self._connector.get_phantom_base_url()}rest/container?_filter_source_data_identifier="{alert_name}"&sort=id&order=desc'
-            self._connector.debug_print(f"Checking for existing RS container for alert: {alert_name}")
+            self._connector.debug_print(
+                f"Checking for existing RS container for alert: {alert_name}"
+            )
             response = requests.get(url, verify=ph_config.platform_strict_tls, timeout=30)
 
             if response.status_code != 200:
-                self._connector.debug_print(f"Failed to query containers: HTTP {response.status_code}")
+                self._connector.debug_print(
+                    f"Failed to query containers: HTTP {response.status_code}"
+                )
                 return None
 
             containers = response.json().get("data", [])
             if not containers:
-                self._connector.debug_print(f"No existing container found for RS alert: {alert_name}")
+                self._connector.debug_print(
+                    f"No existing container found for RS alert: {alert_name}"
+                )
                 return None
 
             container_id = containers[0].get("id")
-            self._connector.debug_print(f"Found existing container {container_id} for RS alert: {alert_name}")
+            self._connector.debug_print(
+                f"Found existing container {container_id} for RS alert: {alert_name}"
+            )
             return container_id
 
         except Exception as e:
@@ -1109,7 +1201,9 @@ class OnPoll(BaseAction):
             artifact["container_id"] = container_id
 
         ret_val, message, resp = self._connector.save_artifacts(artifacts)
-        self._connector.debug_print(f"save_artifacts returns, value: {ret_val}, reason: {message}, ids: {resp}")
+        self._connector.debug_print(
+            f"save_artifacts returns, value: {ret_val}, reason: {message}, ids: {resp}"
+        )
 
         return ret_val, message
 
@@ -1129,7 +1223,9 @@ class OnPoll(BaseAction):
             self._param["container_count"] = value
 
         if "artifact_count" in self._param:
-            ret_val, value = self._connector.validator.validate_integer(self._action_result, self._param.get("artifact_count"), "artifact_count")
+            ret_val, value = self._connector.validator.validate_integer(
+                self._action_result, self._param.get("artifact_count"), "artifact_count"
+            )
 
             if not ret_val:
                 return ret_val
@@ -1137,7 +1233,9 @@ class OnPoll(BaseAction):
             self._param["artifact_count"] = value
 
         if "limit" in self.config:
-            ret_val, value = self._connector.validator.validate_integer(self._action_result, self.config.get("limit"), "limit")
+            ret_val, value = self._connector.validator.validate_integer(
+                self._action_result, self.config.get("limit"), "limit"
+            )
 
             if not ret_val or (value <= 0 and value > 1000):
                 self._connector.debug_print(
@@ -1152,7 +1250,9 @@ class OnPoll(BaseAction):
             self.config["limit"] = 1000
 
         if "days" in self.config:
-            ret_val, value = self._connector.validator.validate_integer(self._action_result, self.config.get("days"), "days")
+            ret_val, value = self._connector.validator.validate_integer(
+                self._action_result, self.config.get("days"), "days"
+            )
 
             if not ret_val or (value <= 0 and value > 5):
                 self._connector.debug_print(
@@ -1193,7 +1293,9 @@ class OnPoll(BaseAction):
             if value in self.config:
                 if value == "filter" and self.config[value]:
                     # Remove any filter that starts with "date:"
-                    cleaned_filters = " ".join([f for f in self.config[value].split() if not f.startswith("date:")])
+                    cleaned_filters = " ".join(
+                        [f for f in self.config[value].split() if not f.startswith("date:")]
+                    )
                     if cleaned_filters:
                         payload[key] = cleaned_filters
                         self._connector.debug_print(
@@ -1222,8 +1324,12 @@ class OnPoll(BaseAction):
         for gti_param, soar_param in query_params.items():
             if soar_param in config:
                 if isinstance(config[soar_param], str) and "," in config[soar_param]:
-                    self._connector.debug_print(f"Found comma in DTM parameter '{soar_param}', value: '{config[soar_param]}'")
-                    self._connector.debug_print("Converting comma-separated string to list for parameter")
+                    self._connector.debug_print(
+                        f"Found comma in DTM parameter '{soar_param}', value: '{config[soar_param]}'"
+                    )
+                    self._connector.debug_print(
+                        "Converting comma-separated string to list for parameter"
+                    )
                     payload[gti_param] = [x.strip() for x in config[soar_param].split(",")]
                 else:
                     payload[gti_param] = config[soar_param]
@@ -1268,7 +1374,9 @@ class OnPoll(BaseAction):
             int: The number of duplicate items. Returns 0 if the API call fails.
         """
         query_params = {}
-        query_params["filter"] = query_params["filter"] = f"{query_params.get('filter', '')} date:{last_notification_date}".strip()
+        query_params["filter"] = query_params["filter"] = (
+            f"{query_params.get('filter', '')} date:{last_notification_date}".strip()
+        )
 
         endpoint, method = consts.IOC_ON_POLL_ENDPOINT, "get"
 

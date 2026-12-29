@@ -40,7 +40,9 @@ class GetPassiveDnsData(BaseAction):
         entity = self._param["entity"]
         entity_type = self._connector.util.get_data_type(entity)
 
-        self._connector.debug_print(f"Running action {self._connector.get_action_identifier()} with {entity} and entity type {entity_type}.")
+        self._connector.debug_print(
+            f"Running action {self._connector.get_action_identifier()} with {entity} and entity type {entity_type}."
+        )
 
         if entity_type == consts.IP_ADDRESS or entity_type == consts.DOMAIN:
             endpoint, method = (
@@ -48,7 +50,9 @@ class GetPassiveDnsData(BaseAction):
                 "get",
             )
         else:
-            return self._action_result.set_status(phantom.APP_ERROR, consts.ERROR_MESSAGE_INVALID_ENTITY_DNS)
+            return self._action_result.set_status(
+                phantom.APP_ERROR, consts.ERROR_MESSAGE_INVALID_ENTITY_DNS
+            )
 
         ret_val, response = self._make_rest_call(url=endpoint, method=method)
 
@@ -101,8 +105,12 @@ class GetPassiveDnsData(BaseAction):
         if isinstance(response, list):
             for item in response:
                 date = item.get("attributes").get("date")
-                host_name_last_analysis_stats = item.get("attributes").get("host_name_last_analysis_stats")
-                ip_address_last_analysis_stats = item.get("attributes").get("ip_address_last_analysis_stats")
+                host_name_last_analysis_stats = item.get("attributes").get(
+                    "host_name_last_analysis_stats"
+                )
+                ip_address_last_analysis_stats = item.get("attributes").get(
+                    "ip_address_last_analysis_stats"
+                )
                 if date:
                     item["attributes"]["date"] = self._connector.util.convert_unix_to_utc(date)
                 self._action_result.add_data(item)

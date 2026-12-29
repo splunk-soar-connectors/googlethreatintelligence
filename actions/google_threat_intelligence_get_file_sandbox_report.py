@@ -40,7 +40,9 @@ class GetFileSandboxReport(BaseAction):
         file_hash = self._param["file_hash"]
         password = self._param.get("password")
 
-        ret_val, file_id = self._connector.util.get_file_hash_from_input(self._action_result, file_hash, password)
+        ret_val, file_id = self._connector.util.get_file_hash_from_input(
+            self._action_result, file_hash, password
+        )
         if phantom.is_fail(ret_val):
             return self._action_result.get_status()
 
@@ -106,7 +108,9 @@ class GetFileSandboxReport(BaseAction):
                 verdict_labels = item.get("attributes").get("verdict_labels")
                 tags = item.get("attributes").get("tags")
                 if analysis_date:
-                    item["attributes"]["analysis_date"] = self._connector.util.convert_unix_to_utc(analysis_date)
+                    item["attributes"]["analysis_date"] = self._connector.util.convert_unix_to_utc(
+                        analysis_date
+                    )
                 if verdicts:
                     item["attributes"]["verdicts"] = ", ".join(verdicts)
                 if verdict_labels:

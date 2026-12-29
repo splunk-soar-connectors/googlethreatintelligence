@@ -56,14 +56,18 @@ class GoogleThreatIntelligenceOAuth:
             )
 
         try:
-            self._connector.save_progress("Requesting OAuth token from Google Threat Intelligence API")
+            self._connector.save_progress(
+                "Requesting OAuth token from Google Threat Intelligence API"
+            )
 
             payload = {"api_key": api_key}
             headers = {"Content-Type": "application/json", "User-Agent": "SplunkSoar"}
 
             response = requests.post(consts.OAUTH_TOKEN_ENDPOINT, headers=headers, json=payload)
 
-            ret_val, token_response = self._connector.util._process_response(response, action_result)
+            ret_val, token_response = self._connector.util._process_response(
+                response, action_result
+            )
             if phantom.is_fail(ret_val):
                 return ret_val, None
 
@@ -79,9 +83,14 @@ class GoogleThreatIntelligenceOAuth:
                 )
 
             # Encrypt and save token to state
-            self._connector._state["oauth_token_data"] = {"access_token": access_token, "is_encrypted": False}
+            self._connector._state["oauth_token_data"] = {
+                "access_token": access_token,
+                "is_encrypted": False,
+            }
 
-            state = self._connector.util.encrypt_state(self._connector._state, self._connector.get_asset_id())
+            state = self._connector.util.encrypt_state(
+                self._connector._state, self._connector.get_asset_id()
+            )
             self._connector.save_state(state)
 
             self._connector.debug_print("OAuth token encrypted and saved to state")
@@ -107,7 +116,9 @@ class GoogleThreatIntelligenceOAuth:
             tuple: (status, headers) where status is phantom.APP_SUCCESS or phantom.APP_ERROR
                    and headers is a dict with Authorization Bearer token, or None on failure
         """
-        state = self._connector.util.decrypt_state(self._connector._state, self._connector.get_asset_id())
+        state = self._connector.util.decrypt_state(
+            self._connector._state, self._connector.get_asset_id()
+        )
         access_token = state.get("oauth_token_data", {}).get("access_token")
         if not access_token:
             self._connector.debug_print("Access Token not found in the state")

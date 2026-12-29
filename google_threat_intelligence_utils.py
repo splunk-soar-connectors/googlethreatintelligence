@@ -69,7 +69,12 @@ class GoogleThreatIntelligenceUtils:
             elif key == "last_http_response_headers" and isinstance(item, dict):
                 sanitized_headers = dict(item)
                 for header_name in sanitized_headers:
-                    if header_name.lower() in {"authorization", "cookie", "proxy-authorization", "set-cookie"}:
+                    if header_name.lower() in {
+                        "authorization",
+                        "cookie",
+                        "proxy-authorization",
+                        "set-cookie",
+                    }:
                         sanitized_headers[header_name] = "***"
                 sanitized[key] = sanitized_headers
             else:
@@ -99,7 +104,9 @@ class GoogleThreatIntelligenceUtils:
                 elif len(e.args) == 1:
                     error_msg = e.args[0]
         except Exception as e:
-            self._connector.error_print(f"Error occurred while fetching exception information. Details: {e!s}")
+            self._connector.error_print(
+                f"Error occurred while fetching exception information. Details: {e!s}"
+            )
 
         if not error_code:
             error_text = f"Error message: {error_msg}"
@@ -192,7 +199,9 @@ class GoogleThreatIntelligenceUtils:
 
         if resp_json.get("message"):
             error_message = resp_json.get("message", consts.NO_ERROR_MESSAGE)
-        message = f"Error from server. Status Code: {r.status_code} Data from server: {error_message}"
+        message = (
+            f"Error from server. Status Code: {r.status_code} Data from server: {error_message}"
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message))
 
@@ -249,13 +258,19 @@ class GoogleThreatIntelligenceUtils:
             return self._process_empty_response(r, action_result)
 
         # everything else is actually an error at this point
-        message = (
-            f"Can't process response from server. Status Code: {r.status_code} Data from server: {r.text.replace('{', '{{').replace('}', '}}')}"
-        )
+        message = f"Can't process response from server. Status Code: {r.status_code} Data from server: {r.text.replace('{', '{{').replace('}', '}}')}"
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def make_rest_call(self, endpoint, action_result, method="get", large_file=False, return_response_headers=False, **kwargs):
+    def make_rest_call(
+        self,
+        endpoint,
+        action_result,
+        method="get",
+        large_file=False,
+        return_response_headers=False,
+        **kwargs,
+    ):
         """
         Make a REST call to the API.
 
@@ -355,7 +370,9 @@ class GoogleThreatIntelligenceUtils:
 
             except HTTPError as http_err:
                 r = http_err.response
-                should_continue, result = self._handle_http_error(r, r.status_code, oauth_handler, action_result, kwargs)
+                should_continue, result = self._handle_http_error(
+                    r, r.status_code, oauth_handler, action_result, kwargs
+                )
                 if should_continue:
                     continue
                 return result
@@ -387,7 +404,9 @@ class GoogleThreatIntelligenceUtils:
                 return False, RetVal(fail_val, None)
             return False, self._process_response(r, action_result)
 
-        if (status_code == 429 or status_code >= 500) and consts.OAUTH_RETRIES < consts.OAUTH_MAX_RETRIES:
+        if (
+            status_code == 429 or status_code >= 500
+        ) and consts.OAUTH_RETRIES < consts.OAUTH_MAX_RETRIES:
             sleep_time = consts.OAUTH_RETRY_WAIT_TIME[consts.OAUTH_RETRIES]
             consts.OAUTH_RETRIES += 1
             self._connector.debug_print(
@@ -447,13 +466,20 @@ class GoogleThreatIntelligenceUtils:
             seen_cursors = set()
             while True:
                 if page_count >= consts.PAGINATION_MAX_PAGES:
-                    return action_result.set_status(phantom.APP_ERROR, "Pagination stopped after reaching the 500-page safety limit"), []
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Pagination stopped after reaching the 500-page safety limit",
+                    ), []
 
-                updated_endpoint = f"{endpoint}?limit=40" if "?" not in endpoint else f"{endpoint}&limit=40"
+                updated_endpoint = (
+                    f"{endpoint}?limit=40" if "?" not in endpoint else f"{endpoint}&limit=40"
+                )
                 if cursor:
                     updated_endpoint += f"&cursor={quote(cursor, safe='')}"
 
-                ret_val, json_resp = self.make_rest_call(updated_endpoint, action_result, method, **kwargs)
+                ret_val, json_resp = self.make_rest_call(
+                    updated_endpoint, action_result, method, **kwargs
+                )
                 if phantom.is_fail(ret_val):
                     return ret_val, []
 
@@ -463,7 +489,10 @@ class GoogleThreatIntelligenceUtils:
                 if not next_cursor:
                     break
                 if next_cursor in seen_cursors:
-                    return action_result.set_status(phantom.APP_ERROR, "Pagination stopped because the API returned a repeated cursor"), []
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Pagination stopped because the API returned a repeated cursor",
+                    ), []
                 seen_cursors.add(next_cursor)
                 cursor = next_cursor
         else:
@@ -472,12 +501,18 @@ class GoogleThreatIntelligenceUtils:
 
             while remaining > 0:
                 batch_size = min(remaining, 40)
-                updated_endpoint = f"{endpoint}?limit={batch_size}" if "?" not in endpoint else f"{endpoint}&limit={batch_size}"
+                updated_endpoint = (
+                    f"{endpoint}?limit={batch_size}"
+                    if "?" not in endpoint
+                    else f"{endpoint}&limit={batch_size}"
+                )
 
                 if cursor:
                     updated_endpoint += f"&cursor={cursor}"
 
-                ret_val, json_resp = self.make_rest_call(updated_endpoint, action_result, method, **kwargs)
+                ret_val, json_resp = self.make_rest_call(
+                    updated_endpoint, action_result, method, **kwargs
+                )
                 if phantom.is_fail(ret_val):
                     return ret_val, []
 
@@ -511,10 +546,16 @@ class GoogleThreatIntelligenceUtils:
         results = []
 
         if limit <= page_size:
-            self._connector.debug_print(f"The limit for DTM alerts ({limit}) is less than the page size ({page_size}).")
-            updated_endpoint = f"{endpoint}?size={limit}" if "?" not in endpoint else f"{endpoint}&size={limit}"
+            self._connector.debug_print(
+                f"The limit for DTM alerts ({limit}) is less than the page size ({page_size})."
+            )
+            updated_endpoint = (
+                f"{endpoint}?size={limit}" if "?" not in endpoint else f"{endpoint}&size={limit}"
+            )
 
-            ret_val, json_resp = self.make_rest_call(updated_endpoint, action_result, method, **kwargs)
+            ret_val, json_resp = self.make_rest_call(
+                updated_endpoint, action_result, method, **kwargs
+            )
             if phantom.is_fail(ret_val):
                 return ret_val, []
 
@@ -522,7 +563,9 @@ class GoogleThreatIntelligenceUtils:
             return phantom.APP_SUCCESS, results
 
         else:
-            self._connector.debug_print(f"The limit for DTM alerts ({limit}) is greater than the page size ({page_size}).")
+            self._connector.debug_print(
+                f"The limit for DTM alerts ({limit}) is greater than the page size ({page_size})."
+            )
             next_page_token = None
             remaining = limit
             page_count = 0
@@ -530,17 +573,28 @@ class GoogleThreatIntelligenceUtils:
             seen_page_tokens = set()
             while remaining > 0:
                 if page_count >= max_pages:
-                    return action_result.set_status(phantom.APP_ERROR, "DTM pagination stopped after reaching its page safety limit"), []
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "DTM pagination stopped after reaching its page safety limit",
+                    ), []
 
                 if next_page_token:
                     parsed = urlparse(endpoint)
-                    query = [(key, value) for key, value in parse_qsl(parsed.query, keep_blank_values=True) if key != "page"]
+                    query = [
+                        (key, value)
+                        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+                        if key != "page"
+                    ]
                     query.append(("page", next_page_token))
                     new_query = urlencode(query)
                     updated = parsed._replace(query=new_query)
                     updated_endpoint = urlunparse(updated)
                 else:
-                    updated_endpoint = f"{endpoint}?size={page_size}" if "?" not in endpoint else f"{endpoint}&size={page_size}"
+                    updated_endpoint = (
+                        f"{endpoint}?size={page_size}"
+                        if "?" not in endpoint
+                        else f"{endpoint}&size={page_size}"
+                    )
                 (ret_val, json_resp), response_headers = self.make_rest_call(
                     updated_endpoint, action_result, method, return_response_headers=True, **kwargs
                 )
@@ -552,11 +606,15 @@ class GoogleThreatIntelligenceUtils:
                 alerts_list = json_resp.get("alerts", [])
                 alert_count = len(alerts_list)
                 if remaining <= alert_count:
-                    self._connector.debug_print(f"Remaining alerts ({remaining}) are less than or equal to the alert count ({alert_count}).")
+                    self._connector.debug_print(
+                        f"Remaining alerts ({remaining}) are less than or equal to the alert count ({alert_count})."
+                    )
                     results.extend(json_resp.get("alerts")[:remaining])
                     break
 
-                self._connector.debug_print(f"Remaining alerts ({remaining}) are greater than the alert count ({alert_count}).")
+                self._connector.debug_print(
+                    f"Remaining alerts ({remaining}) are greater than the alert count ({alert_count})."
+                )
                 results.extend(json_resp.get("alerts"))
                 remaining -= alert_count
 
@@ -572,9 +630,15 @@ class GoogleThreatIntelligenceUtils:
 
                 new_page_token = m.group(1)
                 if alert_count == 0:
-                    return action_result.set_status(phantom.APP_ERROR, "DTM pagination stopped because the API returned an empty page"), []
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "DTM pagination stopped because the API returned an empty page",
+                    ), []
                 if new_page_token in seen_page_tokens:
-                    return action_result.set_status(phantom.APP_ERROR, "DTM pagination stopped because the API repeated a page token"), []
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "DTM pagination stopped because the API repeated a page token",
+                    ), []
                 seen_page_tokens.add(new_page_token)
                 next_page_token = new_page_token
                 self._connector.debug_print(f"Remaining alerts to fetch: {remaining}")
@@ -681,7 +745,9 @@ class GoogleThreatIntelligenceUtils:
             ipaddress.ip_address(entity)
             return consts.IP_ADDRESS
         except Exception:
-            domain_regex = re.compile(r"^(?=.{1,253}$)(?!://)([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$")
+            domain_regex = re.compile(
+                r"^(?=.{1,253}$)(?!://)([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$"
+            )
             if phantom.is_url(entity):
                 return consts.URL
             elif bool(domain_regex.match(entity)):
@@ -703,7 +769,9 @@ class GoogleThreatIntelligenceUtils:
         try:
             analysis_id = scan_result.get("data", {}).get("id")
             if not analysis_id:
-                return action_result.set_status(phantom.APP_ERROR, f"Analysis ID not found in response: {scan_result}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Analysis ID not found in response: {scan_result}"
+                ), None
         except Exception:
             return (
                 action_result.set_status(phantom.APP_ERROR, "Error occurred while extracting 'id'"),
@@ -726,7 +794,9 @@ class GoogleThreatIntelligenceUtils:
             file_id = analysis.get("meta", {}).get("file_info", {}).get("sha256")
         except Exception:
             return (
-                action_result.set_status(phantom.APP_ERROR, "Error occurred while extracting 'file_id'"),
+                action_result.set_status(
+                    phantom.APP_ERROR, "Error occurred while extracting 'file_id'"
+                ),
                 None,
             )
         return phantom.APP_SUCCESS, file_id
@@ -746,12 +816,16 @@ class GoogleThreatIntelligenceUtils:
             url_id = analysis.get("meta", {}).get("url_info", {}).get("id")
         except Exception:
             return (
-                action_result.set_status(phantom.APP_ERROR, "Error occurred while extracting 'url_id'"),
+                action_result.set_status(
+                    phantom.APP_ERROR, "Error occurred while extracting 'url_id'"
+                ),
                 None,
             )
         return phantom.APP_SUCCESS, url_id
 
-    def _poll_analysis_until_complete(self, action_result, entity_type, analysis_id, poll_interval, is_private=False):
+    def _poll_analysis_until_complete(
+        self, action_result, entity_type, analysis_id, poll_interval, is_private=False
+    ):
         """
         Poll the GTI API for analysis results until completion or timeout.
 
@@ -785,7 +859,9 @@ class GoogleThreatIntelligenceUtils:
         # equal to the number of attempts
         poll_attempts = poll_interval
         while attempt <= poll_attempts:
-            self._connector.save_progress(f"Analysing the entity... attempt {attempt} of {poll_attempts}")
+            self._connector.save_progress(
+                f"Analysing the entity... attempt {attempt} of {poll_attempts}"
+            )
 
             ret_val, json_resp = self.make_rest_call(**args)
 
@@ -847,7 +923,9 @@ class GoogleThreatIntelligenceUtils:
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        return self._poll_analysis_until_complete(action_result, consts.URL, analysis_id, consts.RETRY_COUNT)
+        return self._poll_analysis_until_complete(
+            action_result, consts.URL, analysis_id, consts.RETRY_COUNT
+        )
 
     def get_file_hash_from_input(self, action_result, file_hash, password=None):
         """
@@ -877,7 +955,9 @@ class GoogleThreatIntelligenceUtils:
 
         # Attempt to retrieve the file information from the vault
         try:
-            _, _, file_info = ph_rules.vault_info(container_id=self._connector.get_container_id(), vault_id=file_hash)
+            _, _, file_info = ph_rules.vault_info(
+                container_id=self._connector.get_container_id(), vault_id=file_hash
+            )
             if not file_info:
                 # If file_info is empty, the vault ID is not valid, but we treat it as a regular SHA1 file_hash
                 return phantom.APP_SUCCESS, file_hash
@@ -928,7 +1008,9 @@ class GoogleThreatIntelligenceUtils:
             upload_url = json_resp["data"]
         except KeyError:
             return (
-                action_result.set_status(phantom.APP_ERROR, "Couldn't fetch URL for uploading file"),
+                action_result.set_status(
+                    phantom.APP_ERROR, "Couldn't fetch URL for uploading file"
+                ),
                 None,
             )
 
@@ -951,7 +1033,9 @@ class GoogleThreatIntelligenceUtils:
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        return self._poll_analysis_until_complete(action_result, consts.FILE, analysis_id, consts.RETRY_COUNT)
+        return self._poll_analysis_until_complete(
+            action_result, consts.FILE, analysis_id, consts.RETRY_COUNT
+        )
 
     def convert_unix_to_utc(self, unix_time):
         """
@@ -986,7 +1070,9 @@ class GoogleThreatIntelligenceUtils:
         """
         target_time = datetime.now(UTC) - timedelta(days=days, hours=hours)
         value = target_time.strftime("%Y-%m-%dT%H:%M:%SZ")
-        self._connector.debug_print(f"last_seen_after value {days} days, {hours} hours before the current UTC time: {value}")
+        self._connector.debug_print(
+            f"last_seen_after value {days} days, {hours} hours before the current UTC time: {value}"
+        )
         return value
 
     def clean_search_string(self, search_string):
@@ -1010,7 +1096,9 @@ class GoogleThreatIntelligenceUtils:
 
         # Step 1: Insert space before any known keyword that is stuck to previous word
         for keyword in keywords:
-            search_string = re.sub(r"(?<![\s])(" + re.escape(keyword) + r")\s*:", r" \1:", search_string)
+            search_string = re.sub(
+                r"(?<![\s])(" + re.escape(keyword) + r")\s*:", r" \1:", search_string
+            )
 
         # Step 2: Build regex to remove keyword:value pairs
         pattern = r"\b(?:" + "|".join(re.escape(k) for k in keywords) + r")\s*:\s*[^ \n\t]+"
@@ -1043,7 +1131,9 @@ class GoogleThreatIntelligenceUtils:
             return data
 
         if isinstance(data, dict) and data.get("failed", False) and data.get("message"):
-            self._connector.debug_print("Error occurred while {}: {}".format(operation, data.get("message")))
+            self._connector.debug_print(
+                "Error occurred while {}: {}".format(operation, data.get("message"))
+            )
 
         return data
 
@@ -1057,12 +1147,16 @@ class GoogleThreatIntelligenceUtils:
         Returns:
             dict: The container details if successful, else an empty dictionary.
         """
-        url = consts.SPLUNK_SOAR_CONTAINER_ENDPOINT.format(url=self._connector.get_phantom_base_url(), container_id=container_id)
+        url = consts.SPLUNK_SOAR_CONTAINER_ENDPOINT.format(
+            url=self._connector.get_phantom_base_url(), container_id=container_id
+        )
         data = {}
         try:
             r = requests.get(url, verify=ph_config.platform_strict_tls)
         except Exception as e:
-            self._connector.debug_print(f"Unable to get the container deatale for {container_id}", e)
+            self._connector.debug_print(
+                f"Unable to get the container deatale for {container_id}", e
+            )
             return data
 
         data = self._common_message_handler_for_soar(r, "getting the container details")
@@ -1083,11 +1177,15 @@ class GoogleThreatIntelligenceUtils:
         if body:
             body["status"] = status
         self._connector.debug_print("Updating the status of container")
-        url = consts.SPLUNK_SOAR_CONTAINER_ENDPOINT.format(url=self._connector.get_phantom_base_url(), container_id=container_id)
+        url = consts.SPLUNK_SOAR_CONTAINER_ENDPOINT.format(
+            url=self._connector.get_phantom_base_url(), container_id=container_id
+        )
         try:
             r = requests.post(url, json=body, verify=ph_config.platform_strict_tls)
         except Exception as e:
-            self._connector.debug_print(f"Unable to update the status of container for {container_id}", e)
+            self._connector.debug_print(
+                f"Unable to update the status of container for {container_id}", e
+            )
 
         self._common_message_handler_for_soar(r, "Updating the container status")
 
@@ -1106,7 +1204,9 @@ class GoogleThreatIntelligenceUtils:
         if body:
             body.update(data)
         self._connector.debug_print("Updating the container")
-        url = consts.SPLUNK_SOAR_CONTAINER_ENDPOINT.format(url=self._connector.get_phantom_base_url(), container_id=container_id)
+        url = consts.SPLUNK_SOAR_CONTAINER_ENDPOINT.format(
+            url=self._connector.get_phantom_base_url(), container_id=container_id
+        )
         try:
             r = requests.post(url, json=body, verify=ph_config.platform_strict_tls)
         except Exception as e:
@@ -1138,7 +1238,9 @@ class GoogleThreatIntelligenceUtils:
             dict: A dictionary containing the artifact IDs as keys and the corresponding IDs as values.
             Returns an empty dictionary if no artifact is found.
         """
-        url = consts.SPLUNK_SOAR_GET_CONTAINER_ARTIFACT_ENDPOINT.format(url=self._connector.get_phantom_base_url(), container_id=container_id)
+        url = consts.SPLUNK_SOAR_GET_CONTAINER_ARTIFACT_ENDPOINT.format(
+            url=self._connector.get_phantom_base_url(), container_id=container_id
+        )
         artifact_ids = {}
         try:
             r = requests.get(url, verify=ph_config.platform_strict_tls)
@@ -1152,7 +1254,12 @@ class GoogleThreatIntelligenceUtils:
             self._connector.debug_print("No artifact matched")
             return artifact_ids
         try:
-            artifact_ids.update({artifact.get("source_data_identifier"): artifact.get("id") for artifact in resp_json.get("data", [])})
+            artifact_ids.update(
+                {
+                    artifact.get("source_data_identifier"): artifact.get("id")
+                    for artifact in resp_json.get("data", [])
+                }
+            )
             self._connector.debug_print(f"Artifact ids updated: {artifact_ids}")
         except Exception as e:
             self._connector.debug_print("Artifact results are not proper: ", e)
@@ -1170,7 +1277,9 @@ class GoogleThreatIntelligenceUtils:
         Returns:
             None
         """
-        url = consts.SPLUNK_SOAR_ARTIFACT_ENDPOINT.format(url=self._connector.get_phantom_base_url(), artifact_id=artifact_id)
+        url = consts.SPLUNK_SOAR_ARTIFACT_ENDPOINT.format(
+            url=self._connector.get_phantom_base_url(), artifact_id=artifact_id
+        )
         self._connector.debug_print(f"Updating artifact with id {artifact_id}")
         try:
             resp = requests.post(url, json=artifact, verify=ph_config.platform_strict_tls)
@@ -1194,7 +1303,9 @@ class GoogleThreatIntelligenceUtils:
 
         access_token = state.get("oauth_token_data", {}).get("access_token")
         if access_token:
-            state["oauth_token_data"]["access_token"] = encryption_helper.decrypt(access_token, salt)
+            state["oauth_token_data"]["access_token"] = encryption_helper.decrypt(
+                access_token, salt
+            )
             if state["oauth_token_data"]["access_token"]:
                 state["oauth_token_data"]["is_encrypted"] = False
             else:
@@ -1218,7 +1329,9 @@ class GoogleThreatIntelligenceUtils:
             return state
         access_token = state.get("oauth_token_data", {}).get("access_token")
         if access_token:
-            state["oauth_token_data"]["access_token"] = encryption_helper.encrypt(access_token, salt)
+            state["oauth_token_data"]["access_token"] = encryption_helper.encrypt(
+                access_token, salt
+            )
             if state["oauth_token_data"]["access_token"]:
                 state["oauth_token_data"]["is_encrypted"] = True
             else:
@@ -1261,18 +1374,24 @@ class Validator:
             parameter = int(parameter)
         except Exception:
             return (
-                action_result.set_status(phantom.APP_ERROR, consts.ERROR_INVALID_INT_PARAM.format(key=key)),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.ERROR_INVALID_INT_PARAM.format(key=key)
+                ),
                 None,
             )
 
         if not allow_zero and parameter == 0:
             return (
-                action_result.set_status(phantom.APP_ERROR, consts.ERROR_ZERO_INT_PARAM.format(key=key)),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.ERROR_ZERO_INT_PARAM.format(key=key)
+                ),
                 None,
             )
         if not allow_negative and parameter < 0:
             return (
-                action_result.set_status(phantom.APP_ERROR, consts.ERROR_NEG_INT_PARAM.format(key=key)),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.ERROR_NEG_INT_PARAM.format(key=key)
+                ),
                 None,
             )
 
@@ -1304,7 +1423,9 @@ class Validator:
 
         if not isinstance(parameter, dict):
             return (
-                action_result.set_status(phantom.APP_ERROR, consts.ERROR_INVALID_JSON_PARAM.format(key=key)),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.ERROR_INVALID_JSON_PARAM.format(key=key)
+                ),
                 None,
             )
 
@@ -1328,14 +1449,18 @@ class Validator:
         except (TypeError, json.JSONDecodeError):
             if not isinstance(parameter, str):
                 return (
-                    action_result.set_status(phantom.APP_ERROR, consts.ERROR_INVALID_LIST_PARAM.format(key=key)),
+                    action_result.set_status(
+                        phantom.APP_ERROR, consts.ERROR_INVALID_LIST_PARAM.format(key=key)
+                    ),
                     None,
                 )
             parameter = [result for value in parameter.split(",") if (result := value.strip())]
 
         if not isinstance(parameter, list):
             return (
-                action_result.set_status(phantom.APP_ERROR, consts.ERROR_INVALID_LIST_PARAM.format(key=key)),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.ERROR_INVALID_LIST_PARAM.format(key=key)
+                ),
                 None,
             )
 
@@ -1386,7 +1511,9 @@ class Validator:
             parameter = int(parameter)
         except Exception:
             return (
-                action_result.set_status(phantom.APP_ERROR, consts.ERROR_INVALID_INT_PARAM.format(key=key)),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.ERROR_INVALID_INT_PARAM.format(key=key)
+                ),
                 None,
             )
 
@@ -1394,7 +1521,9 @@ class Validator:
             return (
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    consts.ERROR_INVALID_INT_RANGE.format(key=key, min_value=min_value, max_value=max_value),
+                    consts.ERROR_INVALID_INT_RANGE.format(
+                        key=key, min_value=min_value, max_value=max_value
+                    ),
                 ),
                 None,
             )
