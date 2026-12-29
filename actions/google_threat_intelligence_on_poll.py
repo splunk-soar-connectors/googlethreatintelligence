@@ -132,7 +132,7 @@ class OnPoll(BaseAction):
         else:
             # For manual polls, use the last 1 hour
             manual_time = now - (60 * 60)
-            self._connector.save_progress(f"Ingesting last 1 hour IOC events for manual polling")
+            self._connector.save_progress("Ingesting last 1 hour IOC events for manual polling")
             formatted_timestamp = self._connector.util.convert_unix_to_utc(manual_time)
             query_params["filter"] = (
                 f"{query_params.get('filter', '')} date:{formatted_timestamp}+".strip()
@@ -336,7 +336,7 @@ class OnPoll(BaseAction):
         else:
             # Last seen after value to be calculated from hours
             last_seen_after_value = self._connector.util.build_last_seen_after(hours=1)
-            self._connector.save_progress(f"Ingesting last 1 hour ASM events for manual polling")
+            self._connector.save_progress("Ingesting last 1 hour ASM events for manual polling")
             search_string = f"{search_string_formatted} last_seen_after:{last_seen_after_value}"
 
         self._connector.debug_print(f"[on_poll] search_string: {search_string}")
@@ -466,7 +466,7 @@ class OnPoll(BaseAction):
                 )
                 query_params["since"] = rfc3339_time
         else:
-            self._connector.save_progress(f"Ingesting last 1 hour DTM alerts for manual polling")
+            self._connector.save_progress("Ingesting last 1 hour DTM alerts for manual polling")
             self._connector.debug_print(
                 "This is a manual poll for DTM alerts, fetching alerts from the last hour."
             )
