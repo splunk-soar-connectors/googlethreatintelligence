@@ -1,4 +1,4 @@
-# File: google_threat_intelligence_oauth.py
+# This source file is google_threat_intelligence_oauth.py.
 #
 # Copyright 2025-2026 Google LLC
 #

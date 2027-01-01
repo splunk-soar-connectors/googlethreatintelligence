@@ -1,4 +1,4 @@
-# File: google_threat_intelligence_get_curated_associations.py
+# This source file is google_threat_intelligence_get_curated_associations.py.
 #
 # Copyright 2025-2026 Google LLC
 #

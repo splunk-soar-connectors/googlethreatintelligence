@@ -1,4 +1,4 @@
-# File: google_threat_intelligence_update_rs_alert_status.py
+# This source file is google_threat_intelligence_update_rs_alert_status.py.
 #
 # Copyright 2025-2026 Google LLC
 #

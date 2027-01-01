@@ -1,4 +1,4 @@
-# File: google_threat_intelligence_get_ioc_report.py
+# This source file is google_threat_intelligence_get_ioc_report.py.
 #
 # Copyright 2025-2026 Google LLC
 #

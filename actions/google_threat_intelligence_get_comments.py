@@ -1,4 +1,4 @@
-# File: google_threat_intelligence_get_comments.py
+# This source file is google_threat_intelligence_get_comments.py.
 #
 # Copyright 2025-2026 Google LLC
 #

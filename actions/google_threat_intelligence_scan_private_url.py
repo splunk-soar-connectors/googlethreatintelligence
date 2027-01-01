@@ -1,4 +1,4 @@
-# File: google_threat_intelligence_scan_private_url.py
+# This source file is google_threat_intelligence_scan_private_url.py.
 #
 # Copyright 2025-2026 Google LLC
 #
